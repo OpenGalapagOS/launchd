@@ -20,14 +20,37 @@ version of each is pinned.
 
 ## Status
 
-Nothing is written yet. This is the first part to be written after the base ([Libsystem](https://github.com/OpenGalapagOS/Libsystem)), because the first programs run under it.
+This is the first part to be written after the base ([Libsystem](https://github.com/OpenGalapagOS/Libsystem)),
+because the first programs run under it.
+
+- **`libxpc`:** the values that messages are made of are written, for x86_64 and arm64: making, reading,
+  changing, copying, comparing and describing them, and turning them into bytes and back
+  (`include/xpc/xpc.h`). Connections are not there yet, and no service is found.
+- **Everything else** is not written yet.
+
+## Building and testing
+
+Libsystem builds `libxpc`, because it is a member of `libSystem`, and runs `tests/programs/` with the built
+files. In a checkout of Libsystem:
+
+```sh
+LIBSYSTEM_LAUNCHD=<this folder> uv run --no-project python build.py check
+```
+
+| Path | What it is |
+|---|---|
+| `include/xpc/` | the headers programs are compiled against, and `private.h`, which only the system itself uses |
+| `libxpc/values.m`, `libxpc/collections.m` | the values, and the arrays and dictionaries |
+| `libxpc/classes.m`, `libxpc/aliases` | each kind of value is an Objective-C class over libdispatch's `OS_object`, as on macOS, so that Swift and Objective-C keep and release it themselves |
+| `libxpc/bytes.m` | a value as bytes. The bytes may come from anybody, so reading takes nothing for granted |
+| `libxpc/bootstrap.c` | what stands in for launchd's answers until there is one |
 
 ## What it holds
 
 | Part | What it does |
 |---|---|
 | `launchd`, `launchctl` | starts, watches and ends services, from their `launchd.plist` |
-| `libxpc` | the messages between programs and services. On macOS it is a member of `libSystem`; until it is written, Libsystem has a stand-in that says no service is there |
+| `libxpc` | the messages between programs and services. It is a member of `libSystem`, as on macOS |
 | `notifyd`, `logd`, `syslogd` | notifications between processes, and the log |
 | `cfprefsd` | the settings of apps |
 | `pboard` | copy and paste |

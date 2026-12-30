@@ -1,0 +1,17 @@
+# Each class of classes.m, and the name xpc.h gives the kind of value.
+_OBJC_CLASS_$_OS_xpc_null __xpc_type_null
+_OBJC_CLASS_$_OS_xpc_bool __xpc_type_bool
+_OBJC_CLASS_$_OS_xpc_int64 __xpc_type_int64
+_OBJC_CLASS_$_OS_xpc_uint64 __xpc_type_uint64
+_OBJC_CLASS_$_OS_xpc_double __xpc_type_double
+_OBJC_CLASS_$_OS_xpc_date __xpc_type_date
+_OBJC_CLASS_$_OS_xpc_data __xpc_type_data
+_OBJC_CLASS_$_OS_xpc_string __xpc_type_string
+_OBJC_CLASS_$_OS_xpc_uuid __xpc_type_uuid
+_OBJC_CLASS_$_OS_xpc_fd __xpc_type_fd
+_OBJC_CLASS_$_OS_xpc_shmem __xpc_type_shmem
+_OBJC_CLASS_$_OS_xpc_array __xpc_type_array
+_OBJC_CLASS_$_OS_xpc_dictionary __xpc_type_dictionary
+_OBJC_CLASS_$_OS_xpc_error __xpc_type_error
+_OBJC_CLASS_$_OS_xpc_connection __xpc_type_connection
+_OBJC_CLASS_$_OS_xpc_endpoint __xpc_type_endpoint

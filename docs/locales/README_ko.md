@@ -18,14 +18,31 @@
 
 ## 상태
 
-아직 쓴 것이 없습니다. 첫 프로그램들이 이 위에서 돌기 때문에, 바탕([Libsystem](https://github.com/OpenGalapagOS/Libsystem)) 다음으로 가장 먼저 씁니다.
+첫 프로그램들이 이 위에서 돌기 때문에, 바탕([Libsystem](https://github.com/OpenGalapagOS/Libsystem)) 다음으로 가장
+먼저 씁니다.
+
+- **`libxpc`:** 메시지를 이루는 자료형을 x86_64와 arm64용으로 썼습니다. 값을 만들고, 읽고, 바꾸고, 복사하고,
+  비교하고, 설명하고, 바이트로 바꿨다가 되돌립니다(`include/xpc/xpc.h`). 연결은 아직 없고, 찾을 수 있는 서비스도
+  없습니다.
+- **나머지**는 아직 쓰지 않았습니다.
+
+## 짓고 시험하는 법
+
+`libxpc` 는 `libSystem` 의 구성원이라 Libsystem이 짓고, `tests/programs/` 도 거기서 지은 파일로 돌립니다.
+Libsystem을 받은 폴더에서 이렇게 합니다.
+
+```sh
+LIBSYSTEM_LAUNCHD=<이 폴더> uv run --no-project python build.py check
+```
+
+파일마다 하는 일은 영어 README의 표에 있습니다.
 
 ## 담는 것
 
 | 부분 | 하는 일 |
 |---|---|
 | `launchd`, `launchctl` | `launchd.plist` 를 읽어 서비스를 켜고, 지켜보고, 끕니다 |
-| `libxpc` | 프로그램과 서비스 사이의 메시지입니다. macOS에서는 `libSystem` 의 구성원입니다. 쓰기 전까지는 Libsystem의 대역이 서비스가 없다고 답합니다 |
+| `libxpc` | 프로그램과 서비스 사이의 메시지입니다. macOS에서처럼 `libSystem` 의 구성원입니다 |
 | `notifyd`, `logd`, `syslogd` | 프로세스 사이의 알림과 기록입니다 |
 | `cfprefsd` | 앱의 설정입니다 |
 | `pboard` | 복사와 붙여넣기입니다 |

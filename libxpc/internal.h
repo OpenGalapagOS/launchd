@@ -1,0 +1,77 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* How the values of libxpc are laid out. Every value is an object of libdispatch's class OS_object: its first
+ * word is its class, and the two counts after it are libdispatch's. A value's kind is its class. */
+#pragma once
+#include <os/object_private.h>
+#include <xpc/private.h>
+
+struct value {
+	_OS_OBJECT_HEADER(const void *isa, references, outside_references);
+};
+/* bool, int64, uint64, double and date. */
+struct number {
+	struct value head;
+	union {
+		bool yes;
+		int64_t whole;
+		uint64_t positive;
+		double real;
+	};
+};
+struct data {
+	struct value head;
+	const void *bytes;
+	size_t length;
+	dispatch_data_t mapped; /* What the bytes are of, if they are not the value's own. */
+};
+struct string {
+	struct value head;
+	const char *text;
+	size_t length;
+};
+struct uuid {
+	struct value head;
+	uuid_t bytes;
+};
+/* fd and shmem: a right to something of the kernel's. */
+struct right {
+	struct value head;
+	mach_port_t port;
+	size_t length;
+};
+struct array {
+	struct value head;
+	size_t count, room;
+	xpc_object_t *values;
+};
+struct entry {
+	char *key;
+	xpc_object_t value;
+	size_t hash;
+};
+/* The entries are in the order they came in. With more than a few, places says where each is: a number is one
+ * more than the entry's, and 0 is a free place. */
+struct _xpc_dictionary_s {
+	struct value head;
+	size_t count, room;
+	struct entry *entries;
+	uint32_t *places;
+	size_t places_count;
+};
+
+#pragma GCC visibility push(hidden)
+/* Room for an object of a class. The class is one of those of classes.m. */
+void *xpc_new(xpc_type_t type, size_t size);
+/* Ends the program: it uses a function in a way that cannot be right. */
+void xpc_misused(const char *form, ...) __attribute__((__noreturn__, __format__(printf, 1, 2)));
+size_t xpc_hash_bytes(const void *bytes, size_t length);
+/* What a value has beside its own memory goes with it. */
+void xpc_empty(xpc_object_t object);
+/* To be called once, when libobjc has started. */
+void xpc_begin_classes(void);
+#pragma GCC visibility pop
+
+static inline bool xpc_is(xpc_object_t object, xpc_type_t type)
+{
+	return object != NULL && xpc_get_type(object) == type;
+}
