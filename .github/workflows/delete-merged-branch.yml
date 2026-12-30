@@ -1,0 +1,54 @@
+# Deletes the branch of a pull request once it is merged: its commits are in the branch it went into.
+#
+# The branches that stay are never deleted, although pull requests come from them too: develop goes into
+# main, and release does. Neither is a branch that got commits after the merge, or into which another
+# pull request is open.
+#
+# It runs for a merge by a person or by an app. GitHub starts no workflow for what another workflow did
+# with its own token, so a workflow that merges a pull request has to delete the branch itself.
+name: Delete merged branch
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  delete:
+    name: Delete the merged branch
+    # Only in the project's own repositories. A pull request from a copy has its branch there.
+    if: >-
+      github.repository_owner == 'OpenGalapagOS'
+      && github.event.pull_request.merged
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && !contains(fromJSON('["main", "develop", "preview", "release", "sync"]'), github.event.pull_request.head.ref)
+      && github.event.pull_request.head.ref != github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Delete it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          MERGED: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          # A name may have characters that mean something in an address.
+          name="$(jq -rn --arg name "$BRANCH" '$name | split("/") | map(@uri) | join("/")')"
+          now="$(gh api "repos/$REPOSITORY/git/matching-refs/heads/$name" \
+            | jq -r --arg ref "refs/heads/$BRANCH" '.[] | select(.ref == $ref) | .object.sha')"
+          if [[ -z "$now" ]]; then
+            echo "it is gone already"
+          elif [[ "$now" != "$MERGED" ]]; then
+            echo "it has commits that were not in the pull request, so it stays"
+          elif [[ "$(gh api --method GET "repos/$REPOSITORY/pulls" -f state=open -f base="$BRANCH" --jq length)" != 0 ]]; then
+            echo "another pull request goes into it, so it stays"
+          else
+            gh api --method DELETE "repos/$REPOSITORY/git/refs/heads/$name"
+            echo "deleted"
+          fi
