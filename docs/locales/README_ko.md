@@ -13,8 +13,7 @@
 `launchd` 와, 프로그램과 서비스가 말하는 길인 `libxpc`, 그리고 모든 앱이 켜져 있다고 여기는 서비스를
 맡습니다.
 
-[GalapagOS](https://github.com/OpenGalapagOS/GalapagOS)는 부분들을 합치고 저마다의 판을 고정하는
-레포입니다.
+부분들을 합치고 저마다의 판을 고정하는 GalapagOS의 레포는 아직 공개하지 않았습니다.
 
 ## 상태
 
