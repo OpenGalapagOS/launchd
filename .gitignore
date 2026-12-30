@@ -1,0 +1,11 @@
+# Build outputs
+/build/
+
+# Throwaway work, probes, downloads and fetched sources
+/.scratch/
+
+# Agent worktrees
+/.claude/
+
+# Python
+__pycache__/
