@@ -34,7 +34,9 @@ pull request.
   with it through XPC.
 - **A service and its client library change together, here.** No other repository writes or reads their
   messages. `notifyd` is the exception: `libsystem_notify` is built in Libsystem from the same Libnotify.
-- **`launchd` and `libxpc` link nothing but `libSystem`.**
+- **`launchd` and `libxpc` link nothing but `libSystem`.** `libxpc` also uses libobjc, which libSystem starts.
+- **`libxpc` is built and tested by Libsystem's `build.py`**, with `LIBSYSTEM_LAUNCHD` set to this folder. A file
+  added to `tests/programs/` is run there. When a change is merged here, take its commit into Libsystem's `revision`.
 - **Darling's `libxpc` is GPL-3.0.** Do not copy from it.
 - **launchd-842.92.1**: before a file is taken over, check its licence. These name none:
   `liblaunch/launchd.ops` and, in `src/`, `config.h`, `helper.defs`, `ktrace.c`, `ktrace.h`, `log.c`, `log.h`.
