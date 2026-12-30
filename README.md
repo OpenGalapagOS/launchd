@@ -15,8 +15,8 @@
 it ends. This repository is for it, for `libxpc`, through which programs and services talk, and for the
 services every app expects to be running.
 
-The parts are put together, and the version of each is pinned, in a repository of GalapagOS that is not
-public yet.
+[GalapagOS](https://github.com/OpenGalapagOS/GalapagOS) is where the parts are put together and the
+version of each is pinned.
 
 ## Status
 
