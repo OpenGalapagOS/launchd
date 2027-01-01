@@ -446,9 +446,12 @@ static xpc_object_t take_object(struct binary *from, uint64_t number, int deep)
 		if (kind == 2) {
 			return xpc_double_create(eight.real);
 		}
-		// Seconds from the start of 2001.
-		double since = eight.real + 978307200;
-		return fabs(since) < 9e9 ? xpc_date_create((int64_t)(since * NSEC_PER_SEC)) : NULL;
+		// Seconds from the start of 2001. The whole ones are apart, since a double has not enough digits for
+		// nanoseconds from 1970 on.
+		double whole = floor(eight.real);
+		return fabs(whole + 978307200) < 9e9
+		    ? xpc_date_create(((int64_t)whole + 978307200) * (int64_t)NSEC_PER_SEC +
+		          llrint((eight.real - whole) * NSEC_PER_SEC)) : NULL;
 	}
 	if (kind == 4 && count <= rest) {
 		return xpc_data_create(at, count);

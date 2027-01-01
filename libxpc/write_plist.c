@@ -198,7 +198,9 @@ static void put_item(struct bytes *to, struct items *items, size_t at, size_t na
 	} else if (type == XPC_TYPE_DOUBLE) {
 		put_real(to, 2, xpc_double_get_value(value));
 	} else if (type == XPC_TYPE_DATE) {
-		put_real(to, 3, (double)xpc_date_get_value(value) / NSEC_PER_SEC - 978307200);
+		// Whole seconds apart, as plist.c reads it.
+		int64_t since = xpc_date_get_value(value), whole = since / (int64_t)NSEC_PER_SEC;
+		put_real(to, 3, (double)(whole - 978307200) + (double)(since % (int64_t)NSEC_PER_SEC) / NSEC_PER_SEC);
 	} else {
 		items->is_wrong = true; // A property list has no such thing.
 	}
