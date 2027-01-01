@@ -97,7 +97,7 @@ static void left(xpc_object_t value)
 	}
 }
 
-kern_return_t xpc_send_packed(struct packed *packed, mach_port_t to, mach_port_t answer)
+static kern_return_t send_packed(struct packed *packed, mach_port_t to, mach_port_t answer, mach_msg_option_t more)
 {
 	mach_msg_header_t *header = packed->header;
 	mach_msg_type_name_t how = MACH_MSG_TYPE_COPY_SEND;
@@ -112,13 +112,23 @@ kern_return_t xpc_send_packed(struct packed *packed, mach_port_t to, mach_port_t
 	    MACH_MSGH_BITS_OTHER(header->msgh_bits));
 	header->msgh_remote_port = to;
 	header->msgh_local_port = answer;
-	kern_return_t result = mach_msg(header, MACH_SEND_MSG, header->msgh_size, 0, MACH_PORT_NULL,
+	kern_return_t result = mach_msg(header, MACH_SEND_MSG | more, header->msgh_size, 0, MACH_PORT_NULL,
 	    MACH_MSG_TIMEOUT_NONE, MACH_PORT_NULL);
 	if (result == KERN_SUCCESS) {
 		packed->answer_to = MACH_PORT_NULL;
 		left(packed->message);
 	}
 	return result;
+}
+
+kern_return_t xpc_send_packed(struct packed *packed, mach_port_t to, mach_port_t answer)
+{
+	return send_packed(packed, to, answer, 0);
+}
+
+kern_return_t xpc_send_or_not(struct packed *packed, mach_port_t to)
+{
+	return send_packed(packed, to, MACH_PORT_NULL, MACH_SEND_TIMEOUT);
 }
 
 void xpc_end_packed(struct packed *packed)

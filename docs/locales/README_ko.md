@@ -50,7 +50,7 @@ LIBSYSTEM_LAUNCHD=<이 폴더> uv run --no-project python build.py check
 |---|---|
 | `launchd`, `launchctl` | `launchd.plist` 를 읽어 서비스를 켜고, 지켜보고, 끕니다 |
 | `libxpc` | 프로그램과 서비스 사이의 메시지입니다. macOS에서처럼 `libSystem` 의 구성원입니다 |
-| `notifyd`, `logd`, `syslogd` | 프로세스 사이의 알림과 기록입니다 |
+| `notifyd`, `logd` | 프로세스 사이의 알림과 기록입니다 |
 | `cfprefsd` | 앱의 설정입니다 |
 | `pboard` | 복사와 붙여넣기입니다 |
 | 글꼴 서비스 | 설치된 글꼴의 목록입니다. 글꼴을 읽는 일은 CoreText가 합니다 |
@@ -60,7 +60,7 @@ LIBSYSTEM_LAUNCHD=<이 폴더> uv run --no-project python build.py check
 | 부분 | 소스 |
 |---|---|
 | `launchd`, `launchctl` | 설명서를 보고 여기서 새로 썼습니다. Apple이 마지막으로 공개한 launchd-842.92.1은 지금의 macOS에 없는 것과 공개되지 않은 헤더에 많이 기댑니다 |
-| `notifyd`, `syslogd` | Apple이 공개한 Libnotify와 syslog를 고정한 판으로 받아 작은 패치를 댑니다 |
+| `notifyd` | Apple이 공개한 Libnotify를 고정한 판으로 받아 작은 패치를 댑니다 |
 | `libxpc` 와 나머지 | 여기서 새로 씁니다. Darling의 libxpc는 GPL-3.0이라 쓰지 않습니다 |
 
 ## 경계

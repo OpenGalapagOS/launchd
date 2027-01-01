@@ -33,6 +33,8 @@ mach_port_t xpc_kept_port(mach_port_t port);
 struct packed xpc_pack(xpc_object_t message);
 /* Sends it to a port, or where the message it answers said. The answer to it comes to `answer`, if that is a port. */
 kern_return_t xpc_send_packed(struct packed *packed, mach_port_t to, mach_port_t answer);
+/* The same, unless it has to wait for room: MACH_SEND_TIMED_OUT. */
+kern_return_t xpc_send_or_not(struct packed *packed, mach_port_t to);
 void xpc_end_packed(struct packed *packed);
 /* Takes the next message. The caller lets go of what is in it. */
 kern_return_t xpc_receive(mach_port_t port, mach_msg_option_t options, struct received *got);

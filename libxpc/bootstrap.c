@@ -17,7 +17,7 @@ void _libxpc_initializer(void)
 }
 void xpc_atfork_prepare(void) {}
 void xpc_atfork_parent(void) {}
-void xpc_atfork_child(void) {}
+void xpc_atfork_child(void) { xpc_log_forget(); }
 
 // Nothing puts an app into a sandbox here.
 bool _xpc_runtime_is_app_sandboxed(void) { return false; }

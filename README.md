@@ -60,8 +60,10 @@ LIBSYSTEM_LAUNCHD=<this folder> uv run --no-project python build.py check
 | `libxpc/write_plist.c` | values as property lists, for the files of settings |
 | `libxpc/settings.c` | the settings as a program has them. `settings_messages.h` is what it says to the service |
 | `libxpc/pasteboard.c` | what was copied, as a program sees it, and the promises it made. `pasteboard_messages.h` is what it says to the service |
+| `libxpc/log.c` | sends what a program logs. `log_messages.h` is what it says to the service. What a message is made of is Libsystem's `lib/trace.c` |
 | `launchctl/main.c` | the command |
 | `cfprefsd/` | the service that keeps the settings: `files.c` the property lists, `main.c` the answers |
+| `logd/` | the service that writes the log: `files.c` the lines and the files, `main.c` the messages |
 | `pboard/main.c` | the service that keeps what was copied |
 
 ## What it holds
@@ -70,7 +72,7 @@ LIBSYSTEM_LAUNCHD=<this folder> uv run --no-project python build.py check
 |---|---|
 | `launchd`, `launchctl` | starts, watches and ends services, from their `launchd.plist` |
 | `libxpc` | the messages between programs and services. It is a member of `libSystem`, as on macOS |
-| `notifyd`, `logd`, `syslogd` | notifications between processes, and the log |
+| `notifyd`, `logd` | notifications between processes, and the log |
 | `cfprefsd` | the settings of apps |
 | `pboard` | copy and paste |
 | The font service | the list of installed fonts. Reading a font is CoreText's work |
@@ -80,7 +82,7 @@ LIBSYSTEM_LAUNCHD=<this folder> uv run --no-project python build.py check
 | Part | Source |
 |---|---|
 | `launchd`, `launchctl` | written here, by the manual pages. Apple's last published version, launchd-842.92.1, leans on much that macOS does not have any more and on headers that were never published |
-| `notifyd`, `syslogd` | Apple's published Libnotify and syslog, at pinned versions with small patches |
+| `notifyd` | Apple's published Libnotify, at a pinned version with a small patch |
 | `libxpc` and the rest | written here. Darling's libxpc is under the GPL-3.0 and is not used |
 
 ## Where it ends
