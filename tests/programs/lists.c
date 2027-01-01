@@ -142,11 +142,21 @@ int bench_main(void)
 	xpc_release(again);
 	free(written);
 	again = xpc_array_create_empty();
+	xpc_array_set_date(again, XPC_ARRAY_APPEND, 1798307200123456836);
+	xpc_array_set_date(again, XPC_ARRAY_APPEND, -21692800300000000);
 	for (int at = 0; at < 300; at++) { // more than one byte can name
 		xpc_array_set_int64(again, XPC_ARRAY_APPEND, at - 150);
 	}
 	written = xpc_create_plist(again, &length);
 	xpc_object_t read = xpc_create_from_plist(written, length);
+	// A date is a double in the file. What that can hold comes back to the nanosecond, and is then always the same.
+	CHECK(read != NULL && llabs(xpc_array_get_date(read, 0) - 1798307200123456836) < 100);
+	CHECK(llabs(xpc_array_get_date(read, 1) + 21692800300000000) < 100);
+	free(written);
+	xpc_release(again);
+	again = read;
+	written = xpc_create_plist(again, &length);
+	read = xpc_create_from_plist(written, length);
 	CHECK(read != NULL && xpc_equal(again, read));
 	xpc_release(read);
 	free(written);
