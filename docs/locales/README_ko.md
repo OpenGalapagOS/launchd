@@ -50,7 +50,7 @@ LIBSYSTEM_LAUNCHD=<이 폴더> uv run --no-project python build.py check
 |---|---|
 | `launchd`, `launchctl` | `launchd.plist` 를 읽어 서비스를 켜고, 지켜보고, 끕니다 |
 | `libxpc` | 프로그램과 서비스 사이의 메시지입니다. macOS에서처럼 `libSystem` 의 구성원입니다 |
-| `notifyd`, `logd` | 프로세스 사이의 알림과 기록입니다 |
+| `notifyd`, `distnoted`, `logd` | 프로세스 사이의 알림(이름만 가는 것과 내용이 있는 것)과 기록입니다 |
 | `cfprefsd` | 앱의 설정입니다 |
 | `pboard` | 복사와 붙여넣기입니다 |
 | 글꼴 서비스 | 설치된 글꼴의 목록입니다. 글꼴을 읽는 일은 CoreText가 합니다 |

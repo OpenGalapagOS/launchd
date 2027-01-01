@@ -61,9 +61,11 @@ LIBSYSTEM_LAUNCHD=<this folder> uv run --no-project python build.py check
 | `libxpc/settings.c` | the settings as a program has them. `settings_messages.h` is what it says to the service |
 | `libxpc/pasteboard.c` | what was copied, as a program sees it, and the promises it made. `pasteboard_messages.h` is what it says to the service |
 | `libxpc/log.c` | sends what a program logs. `log_messages.h` is what it says to the service. What a message is made of is Libsystem's `lib/trace.c` |
+| `libxpc/broadcast.c` | notifications with something in them, to other programs. `broadcast_messages.h` is what it says to the service |
 | `launchctl/main.c` | the command |
 | `cfprefsd/` | the service that keeps the settings: `files.c` the property lists, `main.c` the answers |
 | `logd/` | the service that writes the log: `files.c` the lines and the files, `main.c` the messages |
+| `distnoted/main.c` | the service that passes those on |
 | `pboard/main.c` | the service that keeps what was copied |
 
 ## What it holds
@@ -72,7 +74,7 @@ LIBSYSTEM_LAUNCHD=<this folder> uv run --no-project python build.py check
 |---|---|
 | `launchd`, `launchctl` | starts, watches and ends services, from their `launchd.plist` |
 | `libxpc` | the messages between programs and services. It is a member of `libSystem`, as on macOS |
-| `notifyd`, `logd` | notifications between processes, and the log |
+| `notifyd`, `distnoted`, `logd` | notifications between processes: names alone, and with something in them; and the log |
 | `cfprefsd` | the settings of apps |
 | `pboard` | copy and paste |
 | The font service | the list of installed fonts. Reading a font is CoreText's work |
