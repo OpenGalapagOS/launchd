@@ -82,6 +82,28 @@ static int64_t sum_of(xpc_connection_t client, int64_t number)
 	return sum;
 }
 
+// Messages that no library made: too short, of more rights than there are, and a notice that is not the kernel's.
+static void send_nonsense(mach_port_t port)
+{
+	struct {
+		mach_msg_header_t header;
+		uint32_t words[8];
+	} message;
+	const mach_msg_id_t numbers[] = {0x47580001, 0x47580002, 0x47580003, MACH_NOTIFY_DEAD_NAME, 5};
+
+	for (size_t at = 0; at < 2 * sizeof(numbers) / sizeof(numbers[0]); at++) {
+		bool is_long = at % 2;
+		memset(&message, 0xFF, sizeof(message));
+		message.header = (mach_msg_header_t){
+		    .msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_COPY_SEND, 0),
+		    .msgh_size = is_long ? sizeof(message) : sizeof(message.header),
+		    .msgh_remote_port = port,
+		    .msgh_id = numbers[at / 2],
+		};
+		SAME(mach_msg(&message.header, MACH_SEND_MSG, message.header.msgh_size, 0, 0, 0, 0), KERN_SUCCESS);
+	}
+}
+
 int bench_main(void)
 {
 	mach_port_t port;
@@ -116,6 +138,11 @@ int bench_main(void)
 	SAME(sum_of(client, 2), 3);
 	SAME(looked_up, 1);
 
+	CHECK(bootstrap_look_up(bootstrap_port, "org.example.adds", &port) == KERN_SUCCESS);
+	send_nonsense(port);
+	SAME(sum_of(client, 3), 4);
+	SAME(looked_up, 2);
+
 	// The service ends and comes again. The same connection finds the new one.
 	xpc_object_t end = xpc_dictionary_create_empty();
 	xpc_dictionary_set_bool(end, "end", true);
@@ -128,7 +155,7 @@ int bench_main(void)
 	xpc_connection_send_barrier(service, ^{ dispatch_semaphore_signal(known); });
 	dispatch_semaphore_wait(known, DISPATCH_TIME_FOREVER);
 	SAME(sum_of(client, 1), 11);
-	SAME(looked_up, 2);
+	SAME(looked_up, 3);
 	xpc_connection_cancel(client);
 	dispatch_semaphore_wait(happened, DISPATCH_TIME_FOREVER);
 	CHECK(interrupted == 1 && invalid == 1);
