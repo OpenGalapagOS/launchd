@@ -57,7 +57,10 @@ LIBSYSTEM_LAUNCHD=<this folder> uv run --no-project python build.py check
 | `launchd/service.c` | what a description says, and the rules for when a service runs. It asks the kernel for nothing |
 | `launchd/system.c` | all services, their ports, and the answers to who asks. Its first lines are the questions there are |
 | `launchd/process.c`, `launchd/main.c` | starts processes; the folders with descriptions, and signals |
+| `libxpc/write_plist.c` | values as property lists, for the files of settings |
+| `libxpc/settings.c` | the settings as a program has them. `settings_messages.h` is what it says to the service |
 | `launchctl/main.c` | the command |
+| `cfprefsd/` | the service that keeps the settings: `files.c` the property lists, `main.c` the answers |
 
 ## What it holds
 

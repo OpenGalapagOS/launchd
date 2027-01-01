@@ -17,6 +17,9 @@ XPC_EXPORT void *_Nullable xpc_make_serialization(xpc_object_t object, size_t *l
 XPC_EXPORT XPC_RETURNS_RETAINED xpc_object_t _Nullable xpc_create_from_serialization(const void *bytes, size_t length);
 /* A property list, in XML or in the binary form. NULL for anything else. */
 XPC_EXPORT XPC_RETURNS_RETAINED xpc_object_t _Nullable xpc_create_from_plist(const void *bytes, size_t length);
+/* A value as a property list in the binary form, which the caller frees. NULL for one with something in it that a
+ * property list cannot have. */
+XPC_EXPORT void *_Nullable xpc_create_plist(xpc_object_t value, size_t *length);
 /* The string is freed with the value. */
 XPC_EXPORT XPC_RETURNS_RETAINED xpc_object_t xpc_string_create_no_copy(const char *string);
 
