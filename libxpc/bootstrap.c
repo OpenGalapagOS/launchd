@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// libxpc without launchd: there is no server to ask and no name to find, so the library starts,
-// lives through fork(2), and says so to whoever asks.
+// What libxpc does when a program starts, and the names of services, which launchd knows. A program that has no
+// launchd finds none.
 #include "internal.h"
 #include <mach/mach_error.h>
 #include <servers/bootstrap.h>
@@ -21,10 +21,42 @@ vproc_err_t vproc_swap_integer(vproc_t vp, vproc_gsk_t key, int64_t *in, int64_t
 	return (vproc_err_t)vproc_swap_integer;
 }
 
+// Asks launchd for the port of a name. The question and the answer are those that launchd knows.
+static kern_return_t ask(mach_port_t server, const char *what, const char *name, xpc_object_t *answer)
+{
+	*answer = NULL;
+	if (server == MACH_PORT_NULL) {
+		return BOOTSTRAP_UNKNOWN_SERVICE;
+	}
+	xpc_object_t question = xpc_dictionary_create_empty();
+	xpc_dictionary_set_string(question, "ask", what);
+	xpc_dictionary_set_string(question, "name", name);
+	kern_return_t result = xpc_port_ask(server, question, answer);
+	xpc_release(question);
+	return result == KERN_SUCCESS ? (kern_return_t)xpc_dictionary_get_int64(*answer, "error") : result;
+}
+
+static kern_return_t given(mach_port_t server, const char *what, const char *name,
+    mach_port_t (*port_of)(xpc_object_t dictionary, const char *key), mach_port_t *port)
+{
+	xpc_object_t answer;
+	kern_return_t result = ask(server, what, name, &answer);
+
+	*port = result == KERN_SUCCESS ? port_of(answer, "port") : MACH_PORT_NULL;
+	if (answer != NULL) {
+		xpc_release(answer);
+	}
+	return result == KERN_SUCCESS && *port == MACH_PORT_NULL ? BOOTSTRAP_UNKNOWN_SERVICE : result;
+}
+
 kern_return_t bootstrap_look_up(mach_port_t server, const char *name, mach_port_t *port)
 {
-	*port = MACH_PORT_NULL;
-	return BOOTSTRAP_UNKNOWN_SERVICE;
+	return given(server, "look up", name, xpc_dictionary_copy_mach_send, port);
+}
+
+kern_return_t bootstrap_check_in(mach_port_t server, const char *name, mach_port_t *port)
+{
+	return given(server, "check in", name, xpc_dictionary_extract_mach_recv, port);
 }
 
 kern_return_t bootstrap_parent(mach_port_t server, mach_port_t *parent)

@@ -9,6 +9,8 @@
 //   string, data                  the length in four bytes, and the bytes. A string's last one is 0
 //   array                         the count in four bytes, and the values
 //   dictionary                    the count, and for each entry the key as a string has it, and the value
+//   shmem                         the length in eight bytes
+// A file, memory and a port go beside the bytes, as rights of the message in the order in which they are met.
 #include "internal.h"
 #include <stdlib.h>
 #include <string.h>
@@ -25,6 +27,11 @@ enum {
 	AS_UUID,
 	AS_ARRAY,
 	AS_DICTIONARY,
+	AS_FD,
+	AS_SHMEM,
+	AS_ENDPOINT,
+	AS_MACH_SEND,
+	AS_MACH_RECV,
 };
 static const uint32_t mark[2] = {0x43505847 /* GXPC */, 1};
 // Whoever sends more in each other has no good in mind, and the stack has an end.
@@ -34,6 +41,8 @@ struct bytes {
 	char *at;
 	size_t length, room;
 	bool failed;
+	struct carried *rights;
+	uint32_t count;
 };
 
 static void put(struct bytes *to, const void *bytes, size_t length)
@@ -75,6 +84,18 @@ static void put_bytes(struct bytes *to, const void *bytes, size_t length)
 	put(to, bytes, length);
 }
 
+static void put_right(struct bytes *to, xpc_object_t object, uint32_t kind, mach_msg_type_name_t how)
+{
+	struct right *right = (struct right *)object;
+
+	put_number(to, kind);
+	if (to->rights == NULL || to->count == MOST_CARRIED || right->port == MACH_PORT_NULL) {
+		to->failed = true;
+		return;
+	}
+	to->rights[to->count++] = (struct carried){right->port, how};
+}
+
 static void put_value(struct bytes *to, xpc_object_t object, int deep)
 {
 	xpc_type_t type = xpc_get_type(object);
@@ -114,6 +135,18 @@ static void put_value(struct bytes *to, xpc_object_t object, int deep)
 			put_value(to, value, deep + 1);
 			return !to->failed;
 		});
+	} else if (type == XPC_TYPE_FD) {
+		put_right(to, object, AS_FD, MACH_MSG_TYPE_COPY_SEND);
+	} else if (type == XPC_TYPE_SHMEM) {
+		uint64_t length = ((struct right *)object)->length;
+		put_right(to, object, AS_SHMEM, MACH_MSG_TYPE_COPY_SEND);
+		put(to, &length, sizeof(length));
+	} else if (type == XPC_TYPE_ENDPOINT) {
+		put_right(to, object, AS_ENDPOINT, MACH_MSG_TYPE_COPY_SEND);
+	} else if (type == XPC_TYPE_MACH_SEND) {
+		put_right(to, object, AS_MACH_SEND, MACH_MSG_TYPE_COPY_SEND);
+	} else if (type == XPC_TYPE_MACH_RECV) {
+		put_right(to, object, AS_MACH_RECV, MACH_MSG_TYPE_MOVE_RECEIVE);
 	} else {
 		to->failed = true;
 	}
@@ -121,8 +154,14 @@ static void put_value(struct bytes *to, xpc_object_t object, int deep)
 
 void *xpc_make_serialization(xpc_object_t object, size_t *length)
 {
-	struct bytes to = {};
+	return xpc_to_bytes(object, 0, length, NULL, NULL);
+}
 
+void *xpc_to_bytes(xpc_object_t object, size_t before, size_t *length, struct carried *rights, uint32_t *count)
+{
+	struct bytes to = {.at = malloc(before + 256), .length = before, .room = before + 256, .rights = rights};
+
+	to.failed = to.at == NULL;
 	put(&to, mark, sizeof(mark));
 	put_value(&to, object, 0);
 	if (to.failed) {
@@ -130,7 +169,10 @@ void *xpc_make_serialization(xpc_object_t object, size_t *length)
 		*length = 0;
 		return NULL;
 	}
-	*length = to.length;
+	*length = to.length - before;
+	if (count != NULL) {
+		*count = to.count;
+	}
 	return to.at;
 }
 
@@ -139,6 +181,7 @@ void *xpc_make_serialization(xpc_object_t object, size_t *length)
 struct reader {
 	const char *at;
 	size_t left;
+	struct carried *rights, *end;
 };
 
 static const void *take(struct reader *from, size_t length)
@@ -174,6 +217,22 @@ static const char *take_string(struct reader *from)
 	}
 	const char *text = take(from, length);
 	return text != NULL && strnlen(text, length) == length - 1 ? text : NULL;
+}
+
+static xpc_object_t take_right(struct reader *from, xpc_type_t type, size_t length)
+{
+	struct carried *right = from->rights;
+	mach_msg_type_name_t how = type == XPC_TYPE_MACH_RECV ? MACH_MSG_TYPE_PORT_RECEIVE : MACH_MSG_TYPE_PORT_SEND;
+
+	if (right == from->end || right->how != how || !MACH_PORT_VALID(right->name)) {
+		return NULL;
+	}
+	struct right *made = xpc_new(type, sizeof(*made));
+	made->port = right->name;
+	made->length = length;
+	right->name = MACH_PORT_NULL;
+	from->rights++;
+	return (xpc_object_t)made;
 }
 
 static xpc_object_t take_value(struct reader *from, int deep)
@@ -241,6 +300,20 @@ static xpc_object_t take_value(struct reader *from, int deep)
 			}
 		}
 		return made;
+	case AS_FD:
+		return take_right(from, XPC_TYPE_FD, 0);
+	case AS_SHMEM:
+		if ((at = take(from, 8)) == NULL) {
+			return NULL;
+		}
+		memcpy(&eight, at, 8);
+		return take_right(from, XPC_TYPE_SHMEM, eight);
+	case AS_ENDPOINT:
+		return take_right(from, XPC_TYPE_ENDPOINT, 0);
+	case AS_MACH_SEND:
+		return take_right(from, XPC_TYPE_MACH_SEND, 0);
+	case AS_MACH_RECV:
+		return take_right(from, XPC_TYPE_MACH_RECV, 0);
 	default:
 		return NULL;
 	}
@@ -248,7 +321,12 @@ static xpc_object_t take_value(struct reader *from, int deep)
 
 xpc_object_t xpc_create_from_serialization(const void *bytes, size_t length)
 {
-	struct reader from = {bytes, length};
+	return xpc_from_bytes(bytes, length, NULL, 0);
+}
+
+xpc_object_t xpc_from_bytes(const void *bytes, size_t length, struct carried *rights, uint32_t count)
+{
+	struct reader from = {bytes, length, rights, rights + count};
 	const void *first = take(&from, sizeof(mark));
 
 	if (first == NULL || memcmp(first, mark, sizeof(mark)) != 0) {

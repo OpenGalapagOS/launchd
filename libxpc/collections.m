@@ -319,8 +319,14 @@ void xpc_empty(xpc_object_t object)
 		} else {
 			free((void *)data->bytes);
 		}
-	} else if (type == XPC_TYPE_FD || type == XPC_TYPE_SHMEM) {
+	} else if (type == XPC_TYPE_FD || type == XPC_TYPE_SHMEM || type == XPC_TYPE_ENDPOINT || type == XPC_TYPE_MACH_SEND) {
 		mach_port_deallocate(mach_task_self(), ((struct right *)object)->port);
+	} else if (type == XPC_TYPE_MACH_RECV) {
+		if (((struct right *)object)->port != MACH_PORT_NULL) {
+			mach_port_mod_refs(mach_task_self(), ((struct right *)object)->port, MACH_PORT_RIGHT_RECEIVE, -1);
+		}
+	} else if (type == XPC_TYPE_CONNECTION) {
+		xpc_end_connection(object);
 	} else if (type == XPC_TYPE_ARRAY) {
 		struct array *array = (struct array *)object;
 		for (size_t at = 0; at < array->count; at++) {
@@ -335,6 +341,7 @@ void xpc_empty(xpc_object_t object)
 		}
 		free(dictionary->entries);
 		free(dictionary->places);
+		xpc_forget_origin(dictionary->origin);
 	}
 }
 

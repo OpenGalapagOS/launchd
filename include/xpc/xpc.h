@@ -11,6 +11,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <sys/types.h>
+#include <bsm/audit.h>
 #include <uuid/uuid.h>
 #include <xpc/base.h>
 
@@ -31,6 +32,7 @@ typedef const struct _xpc_type_s *xpc_type_t;
 
 XPC_DECL(xpc_connection);
 XPC_DECL(xpc_endpoint);
+typedef void (^xpc_handler_t)(xpc_object_t object);
 
 XPC_EXPORT const struct _xpc_type_s _xpc_type_null;
 #define XPC_TYPE_NULL (&_xpc_type_null)
@@ -209,5 +211,7 @@ XPC_EXPORT xpc_object_t _Nullable xpc_dictionary_get_dictionary(xpc_object_t dic
 
 XPC_ASSUME_NONNULL_END
 __END_DECLS
+
+#include <xpc/connection.h>
 
 #endif /* __XPC_H__ */

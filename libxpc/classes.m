@@ -34,6 +34,8 @@ KIND(dictionary)
 KIND(error)
 KIND(connection)
 KIND(endpoint)
+KIND(mach_send)
+KIND(mach_recv)
 
 void *xpc_new(xpc_type_t type, size_t size) { return (void *)_os_object_alloc_realized(type, size); }
 
@@ -51,7 +53,8 @@ void xpc_begin_classes(void)
 {
 	const xpc_type_t types[] = {XPC_TYPE_NULL, XPC_TYPE_BOOL, XPC_TYPE_INT64, XPC_TYPE_UINT64, XPC_TYPE_DOUBLE,
 	    XPC_TYPE_DATE, XPC_TYPE_DATA, XPC_TYPE_STRING, XPC_TYPE_UUID, XPC_TYPE_FD, XPC_TYPE_SHMEM, XPC_TYPE_ARRAY,
-	    XPC_TYPE_DICTIONARY, XPC_TYPE_ERROR, XPC_TYPE_CONNECTION, XPC_TYPE_ENDPOINT};
+	    XPC_TYPE_DICTIONARY, XPC_TYPE_ERROR, XPC_TYPE_CONNECTION, XPC_TYPE_ENDPOINT,
+	    XPC_TYPE_MACH_SEND, XPC_TYPE_MACH_RECV};
 	for (size_t at = 0; at < sizeof(types) / sizeof(types[0]); at++) {
 		[(Class)types[at] class];
 	}
