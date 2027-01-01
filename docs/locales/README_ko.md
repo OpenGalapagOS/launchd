@@ -59,7 +59,7 @@ LIBSYSTEM_LAUNCHD=<이 폴더> uv run --no-project python build.py check
 
 | 부분 | 소스 |
 |---|---|
-| `launchd` | Apple이 마지막으로 공개한 launchd-842.92.1입니다. 소스 파일에 Apache License 2.0이 적혀 있고, 파일 일곱 개에는 라이선스가 적혀 있지 않습니다. 고쳐 쓸지 새로 쓸지는 정하지 않았습니다 |
+| `launchd`, `launchctl` | 설명서를 보고 여기서 새로 썼습니다. Apple이 마지막으로 공개한 launchd-842.92.1은 지금의 macOS에 없는 것과 공개되지 않은 헤더에 많이 기댑니다 |
 | `notifyd`, `syslogd` | Apple이 공개한 Libnotify와 syslog를 고정한 판으로 받아 작은 패치를 댑니다 |
 | `libxpc` 와 나머지 | 여기서 새로 씁니다. Darling의 libxpc는 GPL-3.0이라 쓰지 않습니다 |
 

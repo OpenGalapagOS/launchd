@@ -51,6 +51,8 @@ int bench_main(void)
 	static const struct processes here = {start_here, signal_here};
 	dispatch_queue_t main_queue = dispatch_queue_create("launchd", DISPATCH_QUEUE_SERIAL);
 
+	// What it says to people goes to a file here.
+	CHECK(freopen("/tmp/said", "w", stderr) != NULL);
 	// Without launchd it says so, and does nothing.
 	bootstrap_port = MACH_PORT_NULL;
 	SAME(run("list", NULL, NULL), EXIT_FAILURE);
@@ -77,5 +79,15 @@ int bench_main(void)
 	SAME(run("load", "/no/such/file", NULL), EXIT_FAILURE);
 	SAME(run("dance", "a", NULL), EX_USAGE);
 	SAME(run("load", NULL, NULL), EX_USAGE);
+
+	static const char *const words[] = {"launchd does not answer", "a.plist: there is a service with this Label",
+	    "org.example.a: No such process", "b.plist: it is no property list", "No such file", "launchctl list [label]"};
+	static char said[4096];
+	fflush(stderr);
+	FILE *file = fopen("/tmp/said", "r");
+	CHECK(file != NULL && fread(said, 1, sizeof(said) - 1, file) != 0);
+	for (size_t at = 0; at < sizeof(words) / sizeof(words[0]); at++) {
+		CHECK(strstr(said, words[at]) != NULL);
+	}
 	return bench_wrong;
 }

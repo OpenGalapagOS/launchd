@@ -37,8 +37,8 @@ because the first programs run under it.
 
 ## Building and testing
 
-Libsystem builds `libxpc`, because it is a member of `libSystem`, and the two programs with it, and runs `tests/programs/` with the built
-files. In a checkout of Libsystem:
+Libsystem builds `libxpc`, because it is a member of `libSystem`, and the two programs with it. It also runs
+`tests/programs/` with the built files. In a checkout of Libsystem:
 
 ```sh
 LIBSYSTEM_LAUNCHD=<this folder> uv run --no-project python build.py check
