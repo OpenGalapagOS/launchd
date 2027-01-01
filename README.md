@@ -59,8 +59,10 @@ LIBSYSTEM_LAUNCHD=<this folder> uv run --no-project python build.py check
 | `launchd/process.c`, `launchd/main.c` | starts processes; the folders with descriptions, and signals |
 | `libxpc/write_plist.c` | values as property lists, for the files of settings |
 | `libxpc/settings.c` | the settings as a program has them. `settings_messages.h` is what it says to the service |
+| `libxpc/pasteboard.c` | what was copied, as a program sees it, and the promises it made. `pasteboard_messages.h` is what it says to the service |
 | `launchctl/main.c` | the command |
 | `cfprefsd/` | the service that keeps the settings: `files.c` the property lists, `main.c` the answers |
+| `pboard/main.c` | the service that keeps what was copied |
 
 ## What it holds
 
