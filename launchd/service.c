@@ -487,9 +487,6 @@ void service_ended(struct service *service, int status, seconds now)
 	service->process = 0;
 	service->ends_by = 0;
 	service->status = status;
-	for (size_t at = 0; at < service->names_count; at++) {
-		service->names[at].is_taken = false;
-	}
 	if (service->is_stopped) {
 		return;
 	}

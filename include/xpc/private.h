@@ -37,9 +37,12 @@ XPC_EXPORT void xpc_connection_get_audit_token(xpc_connection_t connection, audi
 XPC_EXPORT bool xpc_dictionary_expects_reply(xpc_object_t dictionary);
 
 /* Messages without a connection, as launchd and those who ask it have them. The errors are those of mach_msg. */
-XPC_EXPORT kern_return_t xpc_port_ask(mach_port_t server, xpc_object_t message, xpc_object_t _Nullable *_Nonnull answer);
-/* Waits for the next one. A message that is none of a dictionary is KERN_INVALID_VALUE. */
-XPC_EXPORT kern_return_t xpc_port_receive(mach_port_t port, xpc_object_t _Nullable *_Nonnull message);
+XPC_EXPORT kern_return_t xpc_port_ask(mach_port_t server, xpc_object_t message,
+    xpc_object_t _Nullable *_Nonnull answer);
+/* Waits for the next one. KERN_INVALID_VALUE for one that has no dictionary. If that is because the kernel gives back
+ * a port that its receiver let go of (MACH_NOTIFY_PORT_DESTROYED), the right to receive is in *returned. */
+XPC_EXPORT kern_return_t xpc_port_receive(mach_port_t port, xpc_object_t _Nullable *_Nonnull message,
+    mach_port_t *_Nullable returned);
 /* Sends what xpc_dictionary_create_reply made. */
 XPC_EXPORT kern_return_t xpc_port_answer(xpc_object_t answer);
 

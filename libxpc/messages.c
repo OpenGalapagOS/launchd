@@ -184,6 +184,8 @@ kern_return_t xpc_receive(mach_port_t port, mach_msg_option_t options, struct re
 			got->gone = ((mach_dead_name_notification_t *)header)->not_port;
 			// The notice has one more of it.
 			mach_port_deallocate(mach_task_self(), got->gone);
+		} else if (got->number == MACH_NOTIFY_PORT_DESTROYED) {
+			got->returned = ((mach_port_destroyed_notification_t *)header)->not_port.name;
 		}
 	} else if (got->number == SAYS_MESSAGE || got->number == SAYS_ANSWER || got->number == SAYS_HELLO) {
 		struct laid_out *laid = (struct laid_out *)header;
@@ -224,7 +226,7 @@ kern_return_t xpc_receive(mach_port_t port, mach_msg_option_t options, struct re
 			((struct _xpc_dictionary_s *)got->message)->origin = origin;
 		}
 	}
-	if (got->gone == MACH_PORT_NULL) {
+	if (got->gone == MACH_PORT_NULL && got->returned == MACH_PORT_NULL) {
 		mach_msg_destroy(header);
 	}
 	if (header != &few.header) {
@@ -302,12 +304,17 @@ kern_return_t xpc_port_ask(mach_port_t server, xpc_object_t message, xpc_object_
 	return result;
 }
 
-kern_return_t xpc_port_receive(mach_port_t port, xpc_object_t *message)
+kern_return_t xpc_port_receive(mach_port_t port, xpc_object_t *message, mach_port_t *returned)
 {
 	struct received got;
 	kern_return_t result = xpc_receive(port, 0, &got);
 
 	*message = got.message;
+	if (returned != NULL) {
+		*returned = got.returned;
+	} else if (got.returned != MACH_PORT_NULL) {
+		mach_port_mod_refs(mach_task_self(), got.returned, MACH_PORT_RIGHT_RECEIVE, -1);
+	}
 	return result == KERN_SUCCESS && got.message == NULL ? KERN_INVALID_VALUE : result;
 }
 

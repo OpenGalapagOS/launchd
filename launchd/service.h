@@ -50,6 +50,7 @@ struct service {
 	unsigned runs;
 	bool is_wanted, is_stopped, is_removed, was_killed;
 	seconds began, ends_by, next_interval;
+	time_t next_moment; /* of the calendar, or 0 */
 };
 
 enum action { NOTHING, START, END, KILL, FORGET };

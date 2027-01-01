@@ -7,7 +7,14 @@
 #include <stddef.h>
 #include <vproc_priv.h>
 
-void _libxpc_initializer(void) { xpc_begin_classes(); }
+void _libxpc_initializer(void)
+{
+	xpc_begin_classes();
+	// launchd gave its port to whoever it started, and they to those they started.
+	if (bootstrap_port == MACH_PORT_NULL) {
+		task_get_bootstrap_port(mach_task_self(), &bootstrap_port);
+	}
+}
 void xpc_atfork_prepare(void) {}
 void xpc_atfork_parent(void) {}
 void xpc_atfork_child(void) {}

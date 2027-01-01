@@ -369,6 +369,9 @@ static void came(xpc_connection_t it)
 		if (got.message != NULL) {
 			xpc_release(got.message);
 		}
+		if (got.returned != MACH_PORT_NULL) {
+			receive_no_more(got.returned); // Nobody here asks for that.
+		}
 	}
 }
 
