@@ -61,6 +61,12 @@ kern_return_t bootstrap_look_up(mach_port_t server, const char *name, mach_port_
 	return given(server, "look up", name, xpc_dictionary_copy_mach_send, port);
 }
 
+// The flags ask for a name of the system's own launchd, where macOS has one for each user too. Here there is one.
+kern_return_t bootstrap_look_up2(mach_port_t server, const char *name, mach_port_t *port, pid_t process, uint64_t flags)
+{
+	return bootstrap_look_up(server, name, port);
+}
+
 kern_return_t bootstrap_check_in(mach_port_t server, const char *name, mach_port_t *port)
 {
 	return given(server, "check in", name, xpc_dictionary_extract_mach_recv, port);
