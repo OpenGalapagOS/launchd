@@ -297,9 +297,14 @@ static void finish(xpc_connection_t it)
 	xpc_release((xpc_object_t)it);
 }
 
+// Somebody else may end it first, and then nobody keeps it.
 static void finish_later(xpc_connection_t it)
 {
-	dispatch_async(it->events, ^{ finish(it); });
+	xpc_retain((xpc_object_t)it);
+	dispatch_async(it->events, ^{
+		finish(it);
+		xpc_release((xpc_object_t)it);
+	});
 }
 
 // What the kernel says: the port to send to is gone. On `events`.
@@ -493,11 +498,7 @@ void xpc_connection_cancel(xpc_connection_t connection)
 	xpc_connection_t it = checked(connection);
 
 	if (!atomic_exchange(&it->is_cancelled, true)) {
-		xpc_retain((xpc_object_t)it);
-		dispatch_async(it->events, ^{
-			finish(it);
-			xpc_release((xpc_object_t)it);
-		});
+		finish_later(it);
 	}
 }
 

@@ -46,6 +46,37 @@ XPC_EXPORT kern_return_t xpc_port_receive(mach_port_t port, xpc_object_t _Nullab
 /* Sends what xpc_dictionary_create_reply made. */
 XPC_EXPORT kern_return_t xpc_port_answer(xpc_object_t answer);
 
+/* What the signature of a program says that it may do. Nothing here has such a signature, so that there is none. NULL
+ * asks for this program. */
+XPC_EXPORT XPC_RETURNS_RETAINED xpc_object_t _Nullable xpc_copy_entitlement_for_token(const char *name,
+    audit_token_t *_Nullable token);
+
+/* A service that starts others when something happens (LaunchEvents). The handler gets who wants to know of what, and
+ * first that there are no more of those who asked before it began. launchd keeps no such list yet, so that nobody
+ * ever asks. */
+typedef struct xpc_event_publisher_s *xpc_event_publisher_t;
+typedef enum {
+	XPC_EVENT_PUBLISHER_ACTION_ADD,
+	XPC_EVENT_PUBLISHER_ACTION_REMOVE,
+	XPC_EVENT_PUBLISHER_ACTION_INITIAL_BARRIER,
+} xpc_event_publisher_action_t;
+typedef void (^xpc_event_publisher_handler_t)(xpc_event_publisher_action_t action, uint64_t token,
+    xpc_object_t _Nullable descriptor);
+typedef void (^xpc_event_publisher_error_handler_t)(int error);
+XPC_EXPORT xpc_event_publisher_t xpc_event_publisher_create(const char *stream, dispatch_queue_t queue);
+XPC_EXPORT void xpc_event_publisher_set_handler(xpc_event_publisher_t publisher,
+    xpc_event_publisher_handler_t handler);
+XPC_EXPORT void xpc_event_publisher_set_error_handler(xpc_event_publisher_t publisher,
+    xpc_event_publisher_error_handler_t handler);
+XPC_EXPORT void xpc_event_publisher_set_throttling(xpc_event_publisher_t publisher, uint64_t most);
+XPC_EXPORT void xpc_event_publisher_activate(xpc_event_publisher_t publisher);
+/* An error of errno.h: ESRCH for somebody who did not ask. */
+XPC_EXPORT int xpc_event_publisher_fire_noboost(xpc_event_publisher_t publisher, uint64_t token, xpc_object_t payload);
+XPC_EXPORT au_asid_t xpc_event_publisher_get_subscriber_asid(xpc_event_publisher_t publisher, uint64_t token);
+typedef char event_name_t[128];
+/* The label of the service that a token is of. Whether there is one. */
+XPC_EXPORT bool xpc_get_service_identifier_for_token(uint64_t token, event_name_t label);
+
 XPC_ASSUME_NONNULL_END
 __END_DECLS
 
