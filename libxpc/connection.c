@@ -79,9 +79,10 @@ static xpc_connection_t made(const char *name, dispatch_queue_t target, uint64_t
 	it->lock = OS_UNFAIR_LOCK_INIT;
 	it->target = target ? target : dispatch_get_global_queue(QOS_CLASS_DEFAULT, 0);
 	dispatch_retain(it->target);
-	it->events = dispatch_queue_create_with_target("xpc.events", DISPATCH_QUEUE_SERIAL, it->target);
+	// Until it is activated it waits, and can get another target.
+	it->events = dispatch_queue_create_with_target("xpc.events",
+	    dispatch_queue_attr_make_initially_inactive(DISPATCH_QUEUE_SERIAL), it->target);
 	it->sends = dispatch_queue_create("xpc.sends", DISPATCH_QUEUE_SERIAL);
-	dispatch_suspend(it->events);
 	dispatch_suspend(it->sends);
 	return it;
 }
@@ -124,7 +125,7 @@ void xpc_end_connection(xpc_object_t object)
 		it->finalizer(it->context);
 	}
 	if (!it->began) {
-		dispatch_resume(it->events);
+		dispatch_activate(it->events);
 		dispatch_resume(it->sends);
 		if (it->in != MACH_PORT_NULL) {
 			receive_no_more(it->in);
@@ -480,8 +481,10 @@ void xpc_connection_resume(xpc_connection_t connection)
 
 	if (!atomic_exchange(&it->began, true)) {
 		begin(it);
+		dispatch_activate(it->events);
+	} else {
+		dispatch_resume(it->events);
 	}
-	dispatch_resume(it->events);
 }
 
 void xpc_connection_activate(xpc_connection_t connection)

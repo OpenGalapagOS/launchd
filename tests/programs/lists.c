@@ -134,6 +134,25 @@ int bench_main(void)
 	check(one);
 	check(other);
 	CHECK(xpc_equal(one, other));
+	// What is written is read as the same.
+	size_t length = 0;
+	void *written = xpc_create_plist(one, &length);
+	xpc_object_t again = xpc_create_from_plist(written, length);
+	CHECK(again != NULL && xpc_equal(one, again));
+	xpc_release(again);
+	free(written);
+	again = xpc_array_create_empty();
+	for (int at = 0; at < 300; at++) { // more than one byte can name
+		xpc_array_set_int64(again, XPC_ARRAY_APPEND, at - 150);
+	}
+	written = xpc_create_plist(again, &length);
+	xpc_object_t read = xpc_create_from_plist(written, length);
+	CHECK(read != NULL && xpc_equal(again, read));
+	xpc_release(read);
+	free(written);
+	xpc_array_set_uuid(again, XPC_ARRAY_APPEND, (uuid_t){1});
+	CHECK(xpc_create_plist(again, &length) == NULL);
+	xpc_release(again);
 	xpc_release(one);
 	xpc_release(other);
 
