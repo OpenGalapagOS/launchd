@@ -25,7 +25,9 @@ because the first programs run under it.
 
 - **`libxpc`:** the values that messages are made of are written, for x86_64 and arm64: making, reading,
   changing, copying, comparing and describing them, and turning them into bytes and back
-  (`include/xpc/xpc.h`). Connections are not there yet, and no service is found.
+  (`include/xpc/xpc.h`). Connections are written too (`include/xpc/connection.h`): messages in order, answers,
+  files and ports beside them, and word when the other end is gone. They have been tried between two ends in one
+  program, in Libsystem's bench. Services are found by asking launchd, so none is until launchd is written.
 - **Everything else** is not written yet.
 
 ## Building and testing
@@ -43,7 +45,9 @@ LIBSYSTEM_LAUNCHD=<this folder> uv run --no-project python build.py check
 | `libxpc/values.m`, `libxpc/collections.m` | the values, and the arrays and dictionaries |
 | `libxpc/classes.m`, `libxpc/aliases` | each kind of value is an Objective-C class over libdispatch's `OS_object`, as on macOS, so that Swift and Objective-C keep and release it themselves |
 | `libxpc/bytes.m` | a value as bytes. The bytes may come from anybody, so reading takes nothing for granted |
-| `libxpc/bootstrap.c` | what stands in for launchd's answers until there is one |
+| `libxpc/messages.c` | a dictionary as a message of the kernel's, and back |
+| `libxpc/connection.c` | connections and endpoints. Its first lines say how two ends find each other |
+| `libxpc/bootstrap.c` | asks launchd for the port of a service |
 
 ## What it holds
 

@@ -33,7 +33,7 @@ struct uuid {
 	struct value head;
 	uuid_t bytes;
 };
-/* fd and shmem: a right to something of the kernel's. */
+/* fd, shmem, endpoint, mach_send and mach_recv: a right to something of the kernel's. */
 struct right {
 	struct value head;
 	mach_port_t port;
@@ -57,7 +57,21 @@ struct _xpc_dictionary_s {
 	struct entry *entries;
 	uint32_t *places;
 	size_t places_count;
+	struct origin *origin;
 };
+/* Where a message came from, and where an answer goes. */
+struct origin {
+	mach_port_t answer_to; /* the right to send once, or 0 */
+	bool is_answer;
+	xpc_connection_t remote;
+	audit_token_t sender;
+};
+/* A right of a message, and what the kernel does with it. */
+struct carried {
+	mach_port_t name;
+	mach_msg_type_name_t how;
+};
+#define MOST_CARRIED 64
 
 #pragma GCC visibility push(hidden)
 /* Room for an object of a class. The class is one of those of classes.m. */
@@ -67,6 +81,13 @@ void xpc_misused(const char *form, ...) __attribute__((__noreturn__, __format__(
 size_t xpc_hash_bytes(const void *bytes, size_t length);
 /* What a value has beside its own memory goes with it. */
 void xpc_empty(xpc_object_t object);
+void xpc_forget_origin(struct origin *origin);
+/* Lets go of what a connection has. */
+void xpc_end_connection(xpc_object_t connection);
+/* A value as bytes, and the rights that go beside them. The bytes come after `before` others, for the caller. */
+void *xpc_to_bytes(xpc_object_t object, size_t before, size_t *length, struct carried *rights, uint32_t *count);
+/* The other way. Takes over each right that the value has, and leaves 0 in its place. */
+xpc_object_t xpc_from_bytes(const void *bytes, size_t length, struct carried *rights, uint32_t count);
 /* To be called once, when libobjc has started. */
 void xpc_begin_classes(void);
 #pragma GCC visibility pop

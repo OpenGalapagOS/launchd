@@ -15,3 +15,5 @@ _OBJC_CLASS_$_OS_xpc_dictionary __xpc_type_dictionary
 _OBJC_CLASS_$_OS_xpc_error __xpc_type_error
 _OBJC_CLASS_$_OS_xpc_connection __xpc_type_connection
 _OBJC_CLASS_$_OS_xpc_endpoint __xpc_type_endpoint
+_OBJC_CLASS_$_OS_xpc_mach_send __xpc_type_mach_send
+_OBJC_CLASS_$_OS_xpc_mach_recv __xpc_type_mach_recv
