@@ -76,6 +76,8 @@ struct carried {
 #pragma GCC visibility push(hidden)
 /* Room for an object of a class. The class is one of those of classes.m. */
 void *xpc_new(xpc_type_t type, size_t size);
+/* In a new process: the ports of the old one are not its own. */
+void xpc_log_forget(void);
 /* Ends the program: it uses a function in a way that cannot be right. */
 void xpc_misused(const char *form, ...) __attribute__((__noreturn__, __format__(printf, 1, 2)));
 size_t xpc_hash_bytes(const void *bytes, size_t length);
