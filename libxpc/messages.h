@@ -21,7 +21,8 @@ struct packed {
 struct received {
 	mach_msg_id_t number;
 	xpc_object_t message; /* NULL for one that has none, or a wrong one */
-	mach_port_t gone; /* the port that the kernel says is gone */
+	mach_port_t gone;     /* the port that the kernel says is gone */
+	mach_port_t returned; /* the port that it gives back */
 	audit_token_t sender;
 };
 

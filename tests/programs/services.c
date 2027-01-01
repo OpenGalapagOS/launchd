@@ -15,7 +15,7 @@ static void *launchd(void *nothing)
 {
 	xpc_object_t message;
 
-	while (xpc_port_receive(bootstrap_port, &message) == KERN_SUCCESS) {
+	while (xpc_port_receive(bootstrap_port, &message, NULL) == KERN_SUCCESS) {
 		xpc_object_t answer = xpc_dictionary_create_reply(message);
 		const char *ask = xpc_dictionary_get_string(message, "ask"), *name = xpc_dictionary_get_string(message, "name");
 		audit_token_t sender;

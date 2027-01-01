@@ -25,7 +25,12 @@
   비교하고, 설명하고, 바이트로 바꿨다가 되돌립니다(`include/xpc/xpc.h`). 연결도 썼습니다
   (`include/xpc/connection.h`). 메시지를 순서대로 보내고, 답을 받고, 파일과 포트를 함께 넘기고, 상대가 끝나면
   압니다. 지금까지는 Libsystem의 시험대에서 한 프로그램 안의 두 끝으로 시험했습니다. 서비스는 launchd에 물어서
-  찾으므로, launchd를 쓰기 전에는 찾을 수 있는 서비스가 없습니다.
+  찾습니다.
+- **`launchd`** 는 서비스의 설명(`launchd.plist`)을 읽고, 불러왔을 때나 `MachServices` 의 이름으로 메시지가 왔을 때나
+  정한 때에 서비스를 켜고, `KeepAlive` 에 적힌 대로 다시 켭니다. **`launchctl`** 로 불러오고, 내리고, 켜고, 끄고,
+  목록을 봅니다. 언제 켜고 끌지는 시험대에서 시험이 프로세스를 대신해 확인했습니다. 진짜 프로세스를 켜는 것은 DSX가
+  있어야 해서 아직 돌려 보지 못했습니다. `Sockets`, `WatchPaths`, `QueueDirectories`, `RootDirectory`,
+  `LaunchEvents` 는 아직 없습니다.
 - **나머지**는 아직 쓰지 않았습니다.
 
 ## 짓고 시험하는 법
@@ -54,7 +59,7 @@ LIBSYSTEM_LAUNCHD=<이 폴더> uv run --no-project python build.py check
 
 | 부분 | 소스 |
 |---|---|
-| `launchd` | Apple이 마지막으로 공개한 launchd-842.92.1입니다. 소스 파일에 Apache License 2.0이 적혀 있고, 파일 일곱 개에는 라이선스가 적혀 있지 않습니다. 고쳐 쓸지 새로 쓸지는 정하지 않았습니다 |
+| `launchd`, `launchctl` | 설명서를 보고 여기서 새로 썼습니다. Apple이 마지막으로 공개한 launchd-842.92.1은 지금의 macOS에 없는 것과 공개되지 않은 헤더에 많이 기댑니다 |
 | `notifyd`, `syslogd` | Apple이 공개한 Libnotify와 syslog를 고정한 판으로 받아 작은 패치를 댑니다 |
 | `libxpc` 와 나머지 | 여기서 새로 씁니다. Darling의 libxpc는 GPL-3.0이라 쓰지 않습니다 |
 

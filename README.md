@@ -27,13 +27,18 @@ because the first programs run under it.
   changing, copying, comparing and describing them, and turning them into bytes and back
   (`include/xpc/xpc.h`). Connections are written too (`include/xpc/connection.h`): messages in order, answers,
   files and ports beside them, and word when the other end is gone. They have been tried between two ends in one
-  program, in Libsystem's bench. Services are found by asking launchd, so none is until launchd is written.
+  program, in Libsystem's bench. Services are found by asking launchd.
+- **`launchd`** reads descriptions (`launchd.plist`), starts a service when it is loaded, when a message waits at one
+  of its `MachServices`, at a time or again and again, and starts it again as `KeepAlive` says. **`launchctl`** loads,
+  unloads, starts, stops and lists. What decides all this has been tried in the bench with the test in the place of
+  the processes. Starting a real process has not been tried, and needs DSX. `Sockets`, `WatchPaths`,
+  `QueueDirectories`, `RootDirectory` and `LaunchEvents` are not done.
 - **Everything else** is not written yet.
 
 ## Building and testing
 
-Libsystem builds `libxpc`, because it is a member of `libSystem`, and runs `tests/programs/` with the built
-files. In a checkout of Libsystem:
+Libsystem builds `libxpc`, because it is a member of `libSystem`, and the two programs with it. It also runs
+`tests/programs/` with the built files. In a checkout of Libsystem:
 
 ```sh
 LIBSYSTEM_LAUNCHD=<this folder> uv run --no-project python build.py check
@@ -48,6 +53,11 @@ LIBSYSTEM_LAUNCHD=<this folder> uv run --no-project python build.py check
 | `libxpc/messages.c` | a dictionary as a message of the kernel's, and back |
 | `libxpc/connection.c` | connections and endpoints. Its first lines say how two ends find each other |
 | `libxpc/bootstrap.c` | asks launchd for the port of a service |
+| `libxpc/plist.c` | property lists as values, for descriptions |
+| `launchd/service.c` | what a description says, and the rules for when a service runs. It asks the kernel for nothing |
+| `launchd/system.c` | all services, their ports, and the answers to who asks. Its first lines are the questions there are |
+| `launchd/process.c`, `launchd/main.c` | starts processes; the folders with descriptions, and signals |
+| `launchctl/main.c` | the command |
 
 ## What it holds
 
@@ -64,7 +74,7 @@ LIBSYSTEM_LAUNCHD=<this folder> uv run --no-project python build.py check
 
 | Part | Source |
 |---|---|
-| `launchd` | Apple's last published version, launchd-842.92.1, whose source files name the Apache License 2.0 except for seven that name none. Whether it is adapted or written anew is not decided |
+| `launchd`, `launchctl` | written here, by the manual pages. Apple's last published version, launchd-842.92.1, leans on much that macOS does not have any more and on headers that were never published |
 | `notifyd`, `syslogd` | Apple's published Libnotify and syslog, at pinned versions with small patches |
 | `libxpc` and the rest | written here. Darling's libxpc is under the GPL-3.0 and is not used |
 
