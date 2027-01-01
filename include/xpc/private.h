@@ -15,6 +15,8 @@ XPC_EXPORT bool _xpc_runtime_is_app_sandboxed(void);
 XPC_EXPORT void *_Nullable xpc_make_serialization(xpc_object_t object, size_t *length);
 /* NULL for bytes that no value was written as. The bytes may come from anybody. */
 XPC_EXPORT XPC_RETURNS_RETAINED xpc_object_t _Nullable xpc_create_from_serialization(const void *bytes, size_t length);
+/* A property list, in XML or in the binary form. NULL for anything else. */
+XPC_EXPORT XPC_RETURNS_RETAINED xpc_object_t _Nullable xpc_create_from_plist(const void *bytes, size_t length);
 /* The string is freed with the value. */
 XPC_EXPORT XPC_RETURNS_RETAINED xpc_object_t xpc_string_create_no_copy(const char *string);
 
